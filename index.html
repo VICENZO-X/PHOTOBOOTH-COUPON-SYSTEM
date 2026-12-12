@@ -833,6 +833,13 @@
     const SEED_VERSION_KEY = "seed_v2_28pkg_single_use";
     const CLOUD_PREF_STORAGE_KEY = "majlis_aspirasi_cloud_sync_v1";
 
+    // Optional: Paste your Firebase Realtime Database URL or firebaseConfig here
+    // so every phone opening your GitHub Pages URL syncs automatically.
+    const EMBEDDED_CLOUD_CONFIG = {
+      rtdbUrl: "https://coupon-photobooth-default-rtdb.firebaseio.com",
+      firebaseConfig: null,
+    };
+
     const state = {
       user: null,
       db: null,
@@ -919,6 +926,8 @@
           firebaseConfig = typeof __firebase_config === "string" ? JSON.parse(__firebase_config) : __firebase_config;
         } else if (savedCloud.firebaseConfig && typeof savedCloud.firebaseConfig === "object") {
           firebaseConfig = savedCloud.firebaseConfig;
+        } else if (EMBEDDED_CLOUD_CONFIG.firebaseConfig && typeof EMBEDDED_CLOUD_CONFIG.firebaseConfig === "object") {
+          firebaseConfig = EMBEDDED_CLOUD_CONFIG.firebaseConfig;
         }
       } catch (e) {
         console.warn("Invalid firebase config:", e);
@@ -958,7 +967,10 @@
 
       // If a Firebase Realtime Database URL is configured, enable cross-phone polling sync
       const rtdbUrl = normalizeRtdbBaseUrl(
-        savedCloud.rtdbUrl || (firebaseConfig && firebaseConfig.databaseURL) || ""
+        savedCloud.rtdbUrl ||
+        EMBEDDED_CLOUD_CONFIG.rtdbUrl ||
+        (firebaseConfig && firebaseConfig.databaseURL) ||
+        ""
       );
       if (rtdbUrl) {
         state.rtdbUrl = rtdbUrl;
