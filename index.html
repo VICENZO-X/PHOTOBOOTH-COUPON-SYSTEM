@@ -538,6 +538,9 @@
             <button onclick="toggleGDriveConfig()" class="px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold transition flex items-center gap-1.5">
               <span id="gdrive-connect-label">Connect Google Drive</span>
             </button>
+            <button onclick="openCloudSyncModal()" class="px-3 py-1.5 rounded-xl bg-emerald-600/25 hover:bg-emerald-600/40 border border-emerald-500/40 text-xs font-semibold text-emerald-300 transition">
+              <span id="cloud-sync-btn-label">Cloud Sync Setup</span>
+            </button>
             <button onclick="openAppsScriptModal()" class="px-3 py-1.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-blue-500/40 text-xs font-semibold text-blue-300 transition">
               Get Drive Script (Auto-Upload)
             </button>
@@ -549,51 +552,51 @@
             </button>
           </div>
         </div>
-
-        <div id="gdrive-config-drawer" class="hidden pt-3 border-t border-zinc-800 space-y-4">
-          <div class="p-3.5 rounded-2xl bg-zinc-950/90 border border-blue-500/30 space-y-2.5">
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-xs font-bold text-blue-300">⚡ Direct Guest-to-Google Drive Auto-Upload (Recommended)</span>
-              <span id="webhook-active-badge" class="hidden px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[10px] font-bold">✓ Active on All Devices</span>
+      <!-- Cloud Sync Setup Modal (For Cross-Phone Real-Time Sync on GitHub Pages) -->
+      <div id="cloud-sync-modal" class="fixed inset-0 z-50 hidden bg-black/90 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-zinc-900 border border-zinc-700 rounded-3xl max-w-xl w-full overflow-hidden shadow-2xl flex flex-col max-h-[88vh]">
+          <div class="flex items-center justify-between px-5 py-4 border-b border-zinc-800">
+            <div>
+              <h3 class="font-bold text-sm sm:text-base text-emerald-400">Cross-Phone Real-Time Cloud Sync</h3>
+              <p class="text-xs text-zinc-400">Connects guest phones &amp; Admin phone over the internet</p>
             </div>
-            <p class="text-[11px] text-zinc-400">
-              Paste your Google Apps Script Web App URL below. Every guest receipt submitted on any phone will automatically save straight into your Google Drive folder without requiring guests to log in.
-            </p>
-            <div class="flex flex-col sm:flex-row gap-2">
-              <input id="gdrive-webhook-url" type="url" placeholder="https://script.google.com/macros/s/.../exec"
-                class="flex-1 px-3 py-2 rounded-xl bg-zinc-900 border border-zinc-700 text-xs text-white focus:border-blue-400 focus:outline-none" />
-              <button onclick="saveDriveWebhookConfig()" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-xs font-bold text-white shrink-0">
-                Save & Activate Auto-Upload
-              </button>
-            </div>
+            <button onclick="closeCloudSyncModal()" class="p-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-300">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
           </div>
-
-          <div class="p-3.5 rounded-2xl bg-zinc-950/60 border border-zinc-800 space-y-2.5">
-            <span class="text-xs font-semibold text-zinc-300 block">Optional: Admin Browser OAuth 2.0 Batch Sync</span>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-              <div class="sm:col-span-2">
-                <label class="block text-[11px] text-zinc-400 mb-1">Google OAuth Client ID (Web Application)</label>
-                <input id="gdrive-client-id" type="text" placeholder="e.g. 1234567890-abc.apps.googleusercontent.com"
-                  class="w-full px-3 py-2 rounded-xl bg-zinc-900 border border-zinc-700 text-xs text-white focus:border-blue-400 focus:outline-none" />
+          <div class="p-5 overflow-y-auto space-y-4 text-xs text-zinc-300">
+            <div class="p-3.5 rounded-2xl bg-zinc-950 border border-zinc-800 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-white">Current Sync Mode:</span>
+                <span id="cloud-mode-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/20 text-amber-300">Local Only (Not Cross-Phone)</span>
               </div>
-              <div>
-                <label class="block text-[11px] text-zinc-400 mb-1">Target Drive Folder Name</label>
-                <input id="gdrive-folder-name" type="text" value="Majlis Aspirasi - Photobooth Receipts"
-                  class="w-full px-3 py-2 rounded-xl bg-zinc-900 border border-zinc-700 text-xs text-white focus:border-blue-400 focus:outline-none" />
-              </div>
-            </div>
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <p class="text-[11px] text-zinc-500">
-                Or sync pending receipts directly from your Admin browser session.
+              <p class="text-[11px] text-zinc-400 leading-relaxed">
+                When hosted on GitHub Pages, each phone has its own browser memory unless connected to a shared cloud database. Paste your <strong>Firebase Realtime Database URL</strong> (e.g. <code>https://your-project-default-rtdb.asia-southeast1.firebasedatabase.app</code>) or <strong>Firebase Config JSON</strong> below — saving it here automatically syncs with all other phones using the same app!
               </p>
-              <div class="flex items-center gap-2">
-                <button onclick="authorizeGoogleDrive()" class="px-3.5 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-xs font-bold text-white">
-                  Authorize Browser OAuth
-                </button>
-                <button id="gdrive-sync-now-btn" onclick="syncAllUnsyncedToDrive()" class="hidden px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white">
-                  Sync Pending Receipts Now
-                </button>
-              </div>
+            </div>
+
+            <div class="space-y-2">
+              <label class="block text-xs font-semibold text-yellow-400">Firebase Realtime Database URL (Fastest Cross-Phone Sync)</label>
+              <input id="cloud-rtdb-url-input" type="url" placeholder="https://your-project-default-rtdb.firebasedatabase.app"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-950 border border-zinc-700 focus:border-emerald-400 focus:outline-none text-xs font-mono text-white" />
+              <p class="text-[11px] text-zinc-500">
+                In Firebase Console: <strong>Build &gt; Realtime Database &gt; Create Database &gt; Start in test mode</strong>, then copy the database URL.
+              </p>
+            </div>
+
+            <div class="space-y-2">
+              <label class="block text-xs font-semibold text-blue-400">Or Paste Firebase Web Config JSON (Optional)</label>
+              <textarea id="cloud-firebase-json-input" rows="4" placeholder='{"apiKey":"...","authDomain":"...","projectId":"...","databaseURL":"https://..."}'
+                class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-950 border border-zinc-700 focus:border-blue-400 focus:outline-none text-[11px] font-mono text-white"></textarea>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-2.5 pt-1">
+              <button onclick="clearCloudSyncConfig()" class="px-4 py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-semibold text-zinc-300">
+                Reset to Local
+              </button>
+              <button onclick="saveCloudSyncConfig()" class="flex-1 py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white shadow-lg">
+                Save &amp; Start Live Cross-Phone Sync
+              </button>
             </div>
           </div>
         </div>
@@ -828,6 +831,7 @@
     const ADMIN_PIN = "720829";
     const UNIT_PRICE_RM = 5.00;
     const SEED_VERSION_KEY = "seed_v2_28pkg_single_use";
+    const CLOUD_PREF_STORAGE_KEY = "majlis_aspirasi_cloud_sync_v1";
 
     const state = {
       user: null,
@@ -848,42 +852,364 @@
       gdriveFolderId: null,
       gdriveWebhookUrl: "",
       gdriveFolderName: "Majlis Aspirasi - Photobooth Receipts",
+      rtdbUrl: "",
+      rtdbPollTimer: null,
+      lastRtdbFingerprint: "",
+    };
+    function readSavedCloudConfig() {
+      try {
+        const raw = window.localStorage ? window.localStorage.getItem(CLOUD_PREF_STORAGE_KEY) : null;
+        if (!raw) return null;
+        return JSON.parse(raw);
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function writeSavedCloudConfig(cfg) {
+      try {
+        if (!window.localStorage) return;
+        if (!cfg) {
+          window.localStorage.removeItem(CLOUD_PREF_STORAGE_KEY);
+        } else {
+          window.localStorage.setItem(CLOUD_PREF_STORAGE_KEY, JSON.stringify(cfg));
+        }
+      } catch (e) {}
+    }
+
+    function normalizeRtdbBaseUrl(rawUrl) {
+      if (!rawUrl) return "";
+      let clean = String(rawUrl).trim().replace(/\/+$/, "");
+      if (clean && !/^https?:\/\//i.test(clean)) {
+        clean = "https://" + clean;
+      }
+      return clean;
+    }
+
+    function updateCloudSyncBadgeUI() {
+      const btnLabel = document.getElementById("cloud-sync-btn-label");
+      const modeBadge = document.getElementById("cloud-mode-badge");
+      if (state.db && state.user) {
+        if (btnLabel) btnLabel.textContent = "✓ Firebase Live";
+        if (modeBadge) {
+          modeBadge.className = "px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300";
+          modeBadge.textContent = "Firebase Firestore Live";
+        }
+      } else if (state.rtdbUrl) {
+        if (btnLabel) btnLabel.textContent = "✓ Cross-Phone Sync ON";
+        if (modeBadge) {
+          modeBadge.className = "px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300";
+          modeBadge.textContent = "Realtime DB Cross-Phone Sync Active";
+        }
+      } else {
+        if (btnLabel) btnLabel.textContent = "Cloud Sync Setup";
+        if (modeBadge) {
+          modeBadge.className = "px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/20 text-amber-300";
+          modeBadge.textContent = "Local Only (Not Cross-Phone)";
+        }
+      }
+    }
+
+    async function initFirebase() {
+      const savedCloud = readSavedCloudConfig() || {};
+      let firebaseConfig = null;
+
+      try {
+        if (typeof __firebase_config !== "undefined" && __firebase_config) {
+          firebaseConfig = typeof __firebase_config === "string" ? JSON.parse(__firebase_config) : __firebase_config;
+        } else if (savedCloud.firebaseConfig && typeof savedCloud.firebaseConfig === "object") {
+          firebaseConfig = savedCloud.firebaseConfig;
+        }
+      } catch (e) {
+        console.warn("Invalid firebase config:", e);
+      }
+
+      if (firebaseConfig && firebaseConfig.projectId) {
+        try {
+          const app = initializeApp(firebaseConfig);
+          const auth = getAuth(app);
+          state.db = getFirestore(app);
+
+          if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
+            await signInWithCustomToken(auth, __initial_auth_token);
+          } else {
+            await signInAnonymously(auth);
+          }
+
+          onAuthStateChanged(auth, async (user) => {
+            if (!user) return;
+            state.user = user;
+            updateDbStatus("Live Sync", "bg-emerald-400");
+            updateCloudSyncBadgeUI();
+            await seedDatabaseIfEmpty();
+            startRealtimeListeners();
+          });
+          return;
+        } catch (err) {
+          console.warn("Firebase SDK init failed, falling back:", err.message);
+        }
+      }
+
+      // Initialize pre-allocated dataset locally
+      const { seededGuests, seededVouchers } = buildPreallocatedDataset();
+      state.guests = seededGuests;
+      state.vouchers = seededVouchers;
+      updatePoolCountersUI();
+
+      // If a Firebase Realtime Database URL is configured, enable cross-phone polling sync
+      const rtdbUrl = normalizeRtdbBaseUrl(
+        savedCloud.rtdbUrl || (firebaseConfig && firebaseConfig.databaseURL) || ""
+      );
+      if (rtdbUrl) {
+        state.rtdbUrl = rtdbUrl;
+        updateDbStatus("Cross-Phone Live", "bg-emerald-400");
+        updateCloudSyncBadgeUI();
+        await syncWithRealtimeDatabase(true);
+        startRtdbPolling();
+      } else {
+        updateDbStatus("Local Only (Setup Sync)", "bg-amber-400");
+        updateCloudSyncBadgeUI();
+      }
+    }
+
+    function getRtdbRootUrl() {
+      const cleanAppId = String(state.appId || "majlis-aspirasi-motion-action").replace(/[.#$[\]]/g, "_");
+      return `${state.rtdbUrl}/artifacts/${cleanAppId}/public_data`;
+    }
+
+    async function syncWithRealtimeDatabase(seedIfMissing = false) {
+      if (!state.rtdbUrl) return;
+      const root = getRtdbRootUrl();
+
+      try {
+        const res = await fetch(`${root}.json`, { cache: "no-store" });
+        if (!res.ok) throw new Error(`RTDB HTTP ${res.status}`);
+        const remoteData = await res.json();
+
+        if (!remoteData && seedIfMissing) {
+          const { seededGuests, seededVouchers } = buildPreallocatedDataset();
+          const guestsObj = {};
+          seededGuests.forEach(g => { guestsObj[g.docId] = g; });
+          const vouchersObj = {};
+          seededVouchers.forEach(v => { vouchersObj[v.code] = v; });
+
+          await fetch(`${root}.json`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              guests: guestsObj,
+              vouchers: vouchersObj,
+              requests: {},
+              drive_config: {
+                webhookUrl: state.gdriveWebhookUrl || "",
+                folderName: state.gdriveFolderName || "Majlis Aspirasi - Photobooth Receipts",
+              },
+            }),
+          });
+          return;
+        }
+
+        if (!remoteData) return;
+
+        const fingerprint = JSON.stringify({
+          r: remoteData.requests || {},
+          v: remoteData.vouchers || {},
+          g: remoteData.guests || {},
+          d: remoteData.drive_config || {},
+        });
+
+        if (fingerprint === state.lastRtdbFingerprint) return;
+        state.lastRtdbFingerprint = fingerprint;
+
+        if (remoteData.guests && typeof remoteData.guests === "object") {
+          const gList = Object.entries(remoteData.guests).map(([key, val]) => ({
+            docId: val.docId || key,
+            ...val,
+            coupons: normalizeGuestCoupons(val.coupons),
+          }));
+          gList.sort((a, b) => (a.id || 999) - (b.id || 999));
+          state.guests = gList;
+        }
+
+        if (remoteData.vouchers && typeof remoteData.vouchers === "object") {
+          const vList = Object.entries(remoteData.vouchers).map(([codeKey, val]) => ({
+            code: val.code || codeKey,
+            ...val,
+          }));
+          vList.sort((a, b) => (a.orderIndex || 0) - (b.orderIndex || 0));
+          state.vouchers = vList;
+          updatePoolCountersUI();
+        }
+
+        if (remoteData.drive_config && typeof remoteData.drive_config === "object") {
+          if (remoteData.drive_config.webhookUrl) {
+            state.gdriveWebhookUrl = remoteData.drive_config.webhookUrl;
+          }
+          if (remoteData.drive_config.folderName) {
+            state.gdriveFolderName = remoteData.drive_config.folderName;
+          }
+          updateDriveWebhookUI();
+        }
+
+        if (remoteData.requests && typeof remoteData.requests === "object") {
+          const rList = Object.entries(remoteData.requests).map(([reqKey, val]) => ({
+            docId: val.docId || reqKey,
+            ...val,
+          }));
+          rList.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+          state.requests = rList;
+
+          const pendingCount = rList.filter(r => r.status === "pending").length;
+          if (state.isAdminAuthenticated) {
+            if (state.prevPendingCount !== null && pendingCount > state.prevPendingCount) {
+              playNotificationChime();
+              showToast("New photobooth add-on request received from guest phone!", "info");
+              const badge = document.getElementById("live-refresh-badge");
+              if (badge) {
+                badge.classList.add("scale-110", "bg-yellow-500", "text-black");
+                setTimeout(() => badge.classList.remove("scale-110", "bg-yellow-500", "text-black"), 1200);
+              }
+            }
+            state.prevPendingCount = pendingCount;
+            updateAdminStats();
+            renderAdminRequests();
+            renderAdminGuestDirectory();
+            if (state.adminTab === "vouchers") renderAdminVoucherPool();
+          } else {
+            state.prevPendingCount = pendingCount;
+          }
+        }
+
+        if (state.selectedGuestId) {
+          refreshSelectedGuestUI();
+        }
+      } catch (err) {
+        console.warn("RTDB sync error:", err.message);
+      }
+    }
+
+    function startRtdbPolling() {
+      if (state.rtdbPollTimer) {
+        clearInterval(state.rtdbPollTimer);
+      }
+      state.rtdbPollTimer = setInterval(() => {
+        syncWithRealtimeDatabase(false);
+      }, 2500);
+    }
+
+    async function rtdbPut(pathSuffix, payload) {
+      if (!state.rtdbUrl) return;
+      const root = getRtdbRootUrl();
+      await fetch(`${root}/${pathSuffix}.json`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+    }
+
+    async function rtdbPatch(pathSuffix, payload) {
+      if (!state.rtdbUrl) return;
+      const root = getRtdbRootUrl();
+      await fetch(`${root}/${pathSuffix}.json`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+    }
+
+    window.openCloudSyncModal = function () {
+      const saved = readSavedCloudConfig() || {};
+      const urlInput = document.getElementById("cloud-rtdb-url-input");
+      const jsonInput = document.getElementById("cloud-firebase-json-input");
+      if (urlInput) urlInput.value = saved.rtdbUrl || state.rtdbUrl || "";
+      if (jsonInput && saved.firebaseConfig) {
+        jsonInput.value = JSON.stringify(saved.firebaseConfig, null, 2);
+      }
+      updateCloudSyncBadgeUI();
+      document.getElementById("cloud-sync-modal")?.classList.remove("hidden");
+    };
+
+    window.closeCloudSyncModal = function () {
+      document.getElementById("cloud-sync-modal")?.classList.add("hidden");
+    };
+
+    window.saveCloudSyncConfig = async function () {
+      const rawUrl = (document.getElementById("cloud-rtdb-url-input")?.value || "").trim();
+      const rawJson = (document.getElementById("cloud-firebase-json-input")?.value || "").trim();
+
+      let parsedConfig = null;
+      if (rawJson) {
+        try {
+          parsedConfig = JSON.parse(rawJson);
+        } catch (err) {
+          showToast("Firebase Config JSON is not valid JSON.", "error");
+          return;
+        }
+      }
+
+      const normalizedUrl = normalizeRtdbBaseUrl(
+        rawUrl || (parsedConfig && parsedConfig.databaseURL) || ""
+      );
+
+      if (!normalizedUrl && (!parsedConfig || !parsedConfig.projectId)) {
+        showToast("Enter a Firebase Realtime Database URL or Firebase Config JSON.", "error");
+        return;
+      }
+
+      writeSavedCloudConfig({
+        rtdbUrl: normalizedUrl,
+        firebaseConfig: parsedConfig,
+      });
+
+      closeCloudSyncModal();
+      showToast("Saving cloud sync settings & connecting...", "info");
+      await initFirebase();
+    };
+
+    window.clearCloudSyncConfig = async function () {
+      writeSavedCloudConfig(null);
+      state.rtdbUrl = "";
+      if (state.rtdbPollTimer) {
+        clearInterval(state.rtdbPollTimer);
+        state.rtdbPollTimer = null;
+      }
+      closeCloudSyncModal();
+      showToast("Cleared cloud sync settings. Switched back to local mode.", "info");
+      await initFirebase();
     };
 
     function buildPreallocatedDataset() {
       const packageGuests = INITIAL_GUESTS.filter(g => g.hasPhotobooth);
       const codeAssignmentMap = new Map();
-
-      packageGuests.forEach((pg, idx) => {
-        const code = INITIAL_VOUCHER_CODES[idx];
+      packageGuests.forEach((guest, index) => {
+        const code = INITIAL_VOUCHER_CODES[index];
         if (code) {
-          codeAssignmentMap.set(code, pg);
+          codeAssignmentMap.set(code, guest);
         }
       });
 
-      const seededGuests = INITIAL_GUESTS.map((g) => {
-        const docId = `guest_${String(g.id).padStart(3, "0")}`;
-        let assignedCoupons = [];
-        if (g.hasPhotobooth) {
-          const pkgIdx = packageGuests.findIndex(pg => pg.id === g.id);
-          const preCode = pkgIdx >= 0 ? INITIAL_VOUCHER_CODES[pkgIdx] : null;
-          if (preCode) {
-            assignedCoupons = [{
-              code: preCode,
-              source: "RM40 Package (Pre-Assigned)",
-              redeemedOnce: true,
-              boothUsed: false,
-              assignedAt: Date.now() - (28 - pkgIdx) * 60000,
-              boothUsedAt: null,
-            }];
-          }
-        }
+      const seededGuests = INITIAL_GUESTS.map((guest) => {
+        const guestDocId = `guest_${String(guest.id).padStart(3, "0")}`;
+        const assignedCode = guest.hasPhotobooth
+          ? INITIAL_VOUCHER_CODES[packageGuests.findIndex(pg => pg.id === guest.id)]
+          : null;
+
         return {
-          ...g,
-          docId,
-          normalizedPhone: normalizePhone(g.phone),
-          coupons: assignedCoupons,
-          isWalkIn: false,
+          ...guest,
+          docId: guestDocId,
+          normalizedPhone: normalizePhone(guest.phone),
+          coupons: assignedCode
+            ? [
+                {
+                  code: assignedCode,
+                  source: "Pre-paid RM40 Package",
+                  redeemedOnce: true,
+                  boothUsed: false,
+                  assignedAt: Date.now() - 3600000,
+                  boothUsedAt: null,
+                },
+              ]
+            : [],
           updatedAt: Date.now(),
         };
       });
@@ -990,39 +1316,6 @@
         osc.start();
         osc.stop(ctx.currentTime + 0.36);
       } catch (e) {}
-    }
-
-    async function initFirebase() {
-      try {
-        if (typeof __firebase_config === "undefined") {
-          throw new Error("Firebase config not provided in standalone environment");
-        }
-        const firebaseConfig = JSON.parse(__firebase_config);
-        const app = initializeApp(firebaseConfig);
-        const auth = getAuth(app);
-        state.db = getFirestore(app);
-
-        if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
-          await signInWithCustomToken(auth, __initial_auth_token);
-        } else {
-          await signInAnonymously(auth);
-        }
-
-        onAuthStateChanged(auth, async (user) => {
-          if (!user) return;
-          state.user = user;
-          updateDbStatus("Live Sync", "bg-emerald-400");
-          await seedDatabaseIfEmpty();
-          startRealtimeListeners();
-        });
-      } catch (err) {
-        console.warn("Running with pre-allocated local dataset:", err.message);
-        updateDbStatus("Ready (Local/Drive)", "bg-emerald-400");
-        const { seededGuests, seededVouchers } = buildPreallocatedDataset();
-        state.guests = seededGuests;
-        state.vouchers = seededVouchers;
-        updatePoolCountersUI();
-      }
     }
 
     function updateDbStatus(label, dotClass) {
@@ -1382,6 +1675,9 @@
         if (state.db && state.user) {
           const guestRef = doc(state.db, "artifacts", state.appId, "public", "data", "guests", walkInDocId);
           await setDoc(guestRef, newGuest);
+        } else if (state.rtdbUrl) {
+          await rtdbPut(`guests/${walkInDocId}`, newGuest);
+          state.guests.push(newGuest);
         } else {
           state.guests.push(newGuest);
         }
@@ -1543,6 +1839,28 @@
         });
         guest.hasPhotobooth = true;
         guest.coupons = [...existingCoupons, ...newEntries];
+
+        if (state.rtdbUrl) {
+          for (const v of picked) {
+            await rtdbPatch(`vouchers/${v.code}`, {
+              status: "redeemed",
+              redeemCount: 1,
+              maxRedemptions: 1,
+              assignedToGuestId: guest.docId,
+              assignedToName: guest.name,
+              assignedToPhone: guest.phone,
+              source: sourceLabel,
+              boothUsed: false,
+              usedAt: now,
+            });
+          }
+          await rtdbPatch(`guests/${guest.docId}`, {
+            hasPhotobooth: true,
+            coupons: guest.coupons,
+            updatedAt: now,
+          });
+        }
+
         updatePoolCountersUI();
         return newEntries.map(e => e.code);
       }
@@ -1744,6 +2062,14 @@
           if (state.gdriveWebhookUrl) {
             uploadViaAppsScriptWebhook(docRef.id, requestPayload);
           }
+        } else if (state.rtdbUrl) {
+          const reqId = `req_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+          const recordWithId = { docId: reqId, ...requestPayload };
+          await rtdbPut(`requests/${reqId}`, recordWithId);
+          state.requests.unshift(recordWithId);
+          if (state.gdriveWebhookUrl) {
+            uploadViaAppsScriptWebhook(reqId, requestPayload);
+          }
         } else {
           const localId = `req_${Date.now()}`;
           state.requests.unshift({ docId: localId, ...requestPayload });
@@ -1903,6 +2229,15 @@
           issuedCodes,
           reviewedAt: Date.now(),
         });
+      } else if (state.rtdbUrl) {
+        const reviewedAt = Date.now();
+        await rtdbPatch(`requests/${reqDocId}`, {
+          status: "approved",
+          issuedCodes,
+          reviewedAt,
+        });
+        req.status = "approved";
+        req.issuedCodes = issuedCodes;
       } else {
         req.status = "approved";
         req.issuedCodes = issuedCodes;
@@ -1922,6 +2257,13 @@
           status: "rejected",
           reviewedAt: Date.now(),
         });
+      } else if (state.rtdbUrl) {
+        await rtdbPatch(`requests/${reqDocId}`, {
+          status: "rejected",
+          reviewedAt: Date.now(),
+        });
+        const req = state.requests.find(r => r.docId === reqDocId);
+        if (req) req.status = "rejected";
       } else {
         const req = state.requests.find(r => r.docId === reqDocId);
         if (req) req.status = "rejected";
@@ -2047,6 +2389,19 @@
           }
         }
         await batch.commit();
+      } else if (state.rtdbUrl) {
+        await rtdbPatch(`vouchers/${code}`, { boothUsed: true, boothUsedAt: now });
+        if (guestDocId) {
+          const guest = state.guests.find(g => g.docId === guestDocId);
+          if (guest) {
+            guest.coupons = normalizeGuestCoupons(guest.coupons).map(c =>
+              c.code === code ? { ...c, boothUsed: true, boothUsedAt: now } : c
+            );
+            await rtdbPatch(`guests/${guestDocId}`, { coupons: guest.coupons, updatedAt: now });
+          }
+        }
+        voucher.boothUsed = true;
+        voucher.boothUsedAt = now;
       } else {
         voucher.boothUsed = true;
         voucher.boothUsedAt = now;
@@ -2113,6 +2468,12 @@
           folderName,
           updatedAt: Date.now(),
         });
+      } else if (state.rtdbUrl) {
+        await rtdbPut("drive_config", {
+          webhookUrl: url,
+          folderName,
+          updatedAt: Date.now(),
+        });
       }
 
       updateDriveWebhookUI();
@@ -2160,6 +2521,17 @@
             driveFileId: fileId,
             driveFileUrl: fileUrl,
           });
+        } else if (state.rtdbUrl) {
+          await rtdbPatch(`requests/${reqDocId}`, {
+            driveSynced: true,
+            driveFileId: fileId,
+            driveFileUrl: fileUrl,
+          });
+          const target = state.requests.find(r => r.docId === reqDocId);
+          if (target) {
+            target.driveSynced = true;
+            target.driveFileUrl = fileUrl;
+          }
         } else {
           const target = state.requests.find(r => r.docId === reqDocId);
           if (target) {
